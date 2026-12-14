@@ -1,13 +1,21 @@
 import { useNavigate, useParams } from "react-router";
-import { movies } from "../data/movies";
+import { useQuery } from "@tanstack/react-query";
+import { getMovie } from "../api";
 
 export default function MovieDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const movie = movies.find((m) => m.id === Number(id));
+  const { data: movie, isPending, isError } = useQuery({
+    queryKey: ["movies", id],
+    queryFn: () => getMovie(id),
+  });
 
-  if (!movie) {
+  if (isPending) {
+    return <p>Loading...</p>;
+  }
+
+  if (isError || !movie) {
     return (
       <div>
         <p>Movie not found</p>
